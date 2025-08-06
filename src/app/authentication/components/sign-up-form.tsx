@@ -69,7 +69,7 @@ export const SignUpForm = () => {
         onError: (ctx) => {
           if (ctx.error.code === "USER_ALREADY_EXISTS") {
             toast.error("Email já cadastrado.");
-            form.setError("email", { message: "Email já cadastrado." });
+            return form.setError("email", { message: "Email já cadastrado." });
           }
           toast.error(ctx.error.message);
         },
