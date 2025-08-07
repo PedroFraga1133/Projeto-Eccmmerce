@@ -4,9 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
+import z from "zod";
 
-import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
+
+import { Button } from "../../../components/ui/button";
 import {
   Card,
   CardContent,
@@ -14,7 +16,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "../../../components/ui/card";
 import {
   Form,
   FormControl,
@@ -22,14 +24,13 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { authClient } from "@/lib/auth-client";
+} from "../../../components/ui/form";
+import { Input } from "../../../components/ui/input";
 
 const formSchema = z
   .object({
-    name: z.string("Nome inválido.").trim().min(3, "Nome é obrigatório."),
-    email: z.email("Email inválido."),
+    name: z.string("Nome inválido.").trim().min(1, "Nome é obrigatório."),
+    email: z.email("E-mail inválido."),
     password: z.string("Senha inválida.").min(8, "Senha inválida."),
     passwordConfirmation: z.string("Senha inválida.").min(8, "Senha inválida."),
   })
@@ -38,14 +39,14 @@ const formSchema = z
       return data.password === data.passwordConfirmation;
     },
     {
-      message: "As senhas não coincidem.",
+      error: "As senhas não coincidem.",
       path: ["passwordConfirmation"],
     },
   );
 
 type FormValues = z.infer<typeof formSchema>;
 
-export const SignUpForm = () => {
+const SignUpForm = () => {
   const router = useRouter();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -66,19 +67,22 @@ export const SignUpForm = () => {
         onSuccess: () => {
           router.push("/");
         },
-        onError: (ctx) => {
-          if (ctx.error.code === "USER_ALREADY_EXISTS") {
-            toast.error("Email já cadastrado.");
-            return form.setError("email", { message: "Email já cadastrado." });
+        onError: (error) => {
+          if (error.error.code === "USER_ALREADY_EXISTS") {
+            toast.error("E-mail já cadastrado.");
+            return form.setError("email", {
+              message: "E-mail já cadastrado.",
+            });
           }
-          toast.error(ctx.error.message);
+          toast.error(error.error.message);
         },
       },
     });
   }
+
   return (
     <>
-      <Card>
+      <Card className="w-full">
         <CardHeader>
           <CardTitle>Criar conta</CardTitle>
           <CardDescription>Crie uma conta para continuar.</CardDescription>
@@ -86,7 +90,7 @@ export const SignUpForm = () => {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <CardContent className="grid gap-6">
+            <CardContent className="grid w-full gap-6">
               <FormField
                 control={form.control}
                 name="name"
@@ -138,7 +142,7 @@ export const SignUpForm = () => {
                     <FormLabel>Confirmar senha</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Digite sua senha novamente"
+                        placeholder="Digite a sua senha novamente"
                         type="password"
                         {...field}
                       />
